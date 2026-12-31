@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove access tokens, names, emails and answers of respondents before you paste anything here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The smallest code that shows it
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Exception and message
+      description: The class, the message and the stack trace, if there was an exception.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: TheKofClient version
+      description: composer show director-moav/the-kof-client
+      placeholder: 2.0.0
+    validations:
+      required: true
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      description: php -v
+      placeholder: 8.5.14
+    validations:
+      required: true
+  - type: input
+    id: http
+    attributes:
+      label: HTTP client and version
+      placeholder: guzzlehttp/guzzle 8.9.1

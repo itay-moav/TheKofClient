@@ -1,0 +1,23 @@
+name: Feature request
+description: An endpoint, a field or an option that is missing
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How should the code look?
+      description: An example of how you would like to call it.
+      render: php
+  - type: input
+    id: docs
+    attributes:
+      label: Link to SurveyMonkey's docs
+      description: If it is about an endpoint or a field.
+      placeholder: https://api.surveymonkey.com/v3/docs#...

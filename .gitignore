@@ -1,6 +1,11 @@
-.settings
-.buildpath
-.project
-tests/phpunit-6.4.4.phar
-examples/env.php
-
+/vendor/
+/composer.lock
+/var/
+/demo/var/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/.claude/settings.local.json
+.DS_Store
+.idea/
+.vscode/
+/CLAUDE.local.md

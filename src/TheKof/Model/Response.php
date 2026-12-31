@@ -1,30 +1,87 @@
-<?php namespace TheKof;
+<?php
+
+declare(strict_types=1);
+
+namespace TheKof\Model;
+
+use TheKof\Exception\DetailsNotLoadedException;
+use TheKof\Json;
+
 /**
- * This model object represents one user ALL RESPONSES for ONE SURVEY
- * 
- * @author itay
- *
+ * What one person answered in one survey.
  */
-class Model_Response extends Model_a{
-    
-	protected function set_if_fully_loaded(){
-	    $this->is_fully_loaded = true;//It has only a full view mode
-	}
-	
-	/**
-	 * Adds the question information to the Response raw data in the right place.
-	 * 
-	 * @param Model_Survey $SurveyModel
-	 * @return array
-	 */
-	public function combine_responses_with_question(Model_Survey $SurveyModel):Model_Response{
-	   $survey_questions = $SurveyModel->cached_questions();
-	   $pages = $this->get_raw_data()->pages;
-	   foreach($pages as $page){
-	       foreach($page->questions as $question){
-	           $question->question_full = $survey_questions[$question->id];
-	       }
-	   }
-	   return $this;
-	}
+final readonly class Response extends Model
+{
+    public ?int $surveyId;
+    public ?int $collectorId;
+
+    /** Only from an email or SMS collector. */
+    public ?int $recipientId;
+
+    /** Null if SurveyMonkey adds a status that this library does not know, see $raw->response_status. */
+    public ?ResponseStatus $status;
+
+    /** In seconds. */
+    public ?int $totalTime;
+    public ?\DateTimeImmutable $createdAt;
+    public ?\DateTimeImmutable $modifiedAt;
+    public ?string $customValue;
+    public ?string $ipAddress;
+
+    /** @var array<array-key, string> */
+    public array $customVariables;
+
+    /** @var list<Answer> of all pages. A question can have more than one */
+    public array $answers;
+
+    /**
+     * @internal
+     */
+    public function __construct(Json $json)
+    {
+        parent::__construct($json);
+        $this->surveyId = $json->int('survey_id');
+        $this->collectorId = $json->int('collector_id');
+        $this->recipientId = $json->int('recipient_id');
+        $this->status = ResponseStatus::tryFrom($json->string('response_status') ?? '');
+        $this->totalTime = $json->int('total_time');
+        $this->createdAt = $json->date('date_created');
+        $this->modifiedAt = $json->date('date_modified');
+        $this->customValue = $json->string('custom_value');
+        $this->ipAddress = $json->string('ip_address');
+        $this->customVariables = $json->strings('custom_variables') ?? [];
+
+        $answers = [];
+        foreach ($json->objects('pages') as $page) {
+            foreach ($page->objects('questions') as $question) {
+                foreach ($question->objects('answers') as $answer) {
+                    $answers[] = new Answer($answer, $question->id());
+                }
+            }
+        }
+        $this->answers = $answers;
+    }
+
+    /**
+     * Puts the questions of the survey next to the answers.
+     *
+     * @param Survey $survey from details()
+     *
+     * @return array<int, AnsweredQuestion> by question id, in the order of the response
+     *
+     * @throws DetailsNotLoadedException
+     */
+    public function withQuestions(Survey $survey): array
+    {
+        $questions = $survey->questions();
+        $byQuestion = [];
+        foreach ($this->answers as $answer) {
+            $byQuestion[$answer->questionId][] = $answer;
+        }
+
+        return array_map(
+            static fn(array $answers): AnsweredQuestion => new AnsweredQuestion($questions[$answers[0]->questionId] ?? null, $answers),
+            $byQuestion,
+        );
+    }
 }

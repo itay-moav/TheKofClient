@@ -1,0 +1,12 @@
+{
+    "data": [
+        {"name": "Web link", "id": "3001", "href": "https://api.surveymonkey.com/v3/collectors/3001"},
+        {"name": "Newsletter", "id": "3002", "href": "https://api.surveymonkey.com/v3/collectors/3002"}
+    ],
+    "per_page": 50,
+    "page": 1,
+    "total": 2,
+    "links": {
+        "self": "https://api.surveymonkey.com/v3/surveys/1001/collectors?page=1&per_page=50"
+    }
+}

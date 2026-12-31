@@ -1,0 +1,14 @@
+{
+    "data": [
+        {"id": "1001", "title": "Customer feedback", "nickname": "Q1", "owner": "5001", "href": "https://api.surveymonkey.com/v3/surveys/1001"},
+        {"id": "1002", "title": "Ice cream", "nickname": "", "owner": "5001", "href": "https://api.surveymonkey.com/v3/surveys/1002"}
+    ],
+    "per_page": 2,
+    "page": 1,
+    "total": 3,
+    "links": {
+        "self": "https://api.surveymonkey.com/v3/surveys?page=1&per_page=2",
+        "next": "https://api.surveymonkey.com/v3/surveys?page=2&per_page=2",
+        "last": "https://api.surveymonkey.com/v3/surveys?page=2&per_page=2"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "data": [
+        {
+            "id": "9001",
+            "response_status": "completed",
+            "collector_id": "3001",
+            "survey_id": "1001",
+            "total_time": 144,
+            "pages": [{"id": "11", "questions": [{"id": "103", "answers": [{"text": "They are funny"}]}]}]
+        },
+        {
+            "id": "9002",
+            "response_status": "partial",
+            "collector_id": "3001",
+            "survey_id": "1001",
+            "total_time": 8,
+            "pages": []
+        }
+    ],
+    "per_page": 50,
+    "page": 1,
+    "total": 2,
+    "links": {
+        "self": "https://api.surveymonkey.com/v3/surveys/1001/responses/bulk?page=1&per_page=50"
+    }
+}
