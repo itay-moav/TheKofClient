@@ -13,13 +13,14 @@ final class ConnectionException extends \RuntimeException implements TheKofExcep
 {
     /**
      * The exception of the HTTP client is not kept as the previous one: it holds the request, and the access token is in
-     * its headers. The URL is cut from the message because its query can have the name or the email of a respondent.
+     * its headers. The query is cut from the message, it can have the name or the email of a respondent.
      *
      * @internal
      */
     public static function during(ApiRequest $request, string $class, string $message): self
     {
-        $message = str_replace($request->url, $request->path, $message);
+        $query = strstr($request->url, '?');
+        $message = $query === false ? $message : str_replace($query, '', $message);
 
         return new self("No answer from SurveyMonkey ({$request->method->value} {$request->path}): {$message} [{$class}]");
     }

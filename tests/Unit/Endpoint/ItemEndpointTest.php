@@ -78,7 +78,7 @@ final class ItemEndpointTest extends ApiTestCase
     {
         $this->http->json(['title' => 'No id']);
 
-        $this->expectExceptionObject(new InvalidResponseException('SurveyMonkey sent an item without a valid [id]'));
+        $this->expectExceptionObject(new InvalidResponseException('SurveyMonkey sent an answer without a valid [id]'));
         $this->surveyMonkey->survey(1001)->get();
     }
 }

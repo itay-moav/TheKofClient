@@ -28,7 +28,9 @@ final readonly class AnsweredQuestion
     {
         $parts = [];
         foreach ([$answer->rowId, $answer->columnId, $answer->choiceId, $answer->otherId] as $id) {
-            $parts[] = $id === null ? null : rtrim($this->question?->option($id)->text ?? '', ': ');
+            $option = $id === null ? null : $this->question?->option($id);
+            $text = rtrim($option->text ?? '', ': ');
+            $parts[] = $text === '' ? (string) $option?->weight : $text;
         }
         $parts[] = $answer->text;
 

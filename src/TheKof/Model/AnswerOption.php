@@ -14,6 +14,9 @@ final readonly class AnswerOption extends Model
     public string $text;
     public ?int $position;
 
+    /** The value of a rating. Stars have only this, their text is empty. */
+    public ?int $weight;
+
     /** @var array<int, self> only a column of a matrix_menu has them */
     public array $choices;
 
@@ -25,6 +28,7 @@ final readonly class AnswerOption extends Model
         parent::__construct($json);
         $this->text = $json->string('text') ?? '';
         $this->position = $json->int('position');
+        $this->weight = $json->int('weight');
         $this->choices = self::byId($json->objects('choices'));
     }
 

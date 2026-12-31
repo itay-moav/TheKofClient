@@ -186,4 +186,15 @@ final class ResponseTest extends ApiTestCase
 
         self::assertSame(['Your favorite: Vanilla'], $answered->texts());
     }
+
+    public function testStarsAreReadAsTheirWeight(): void
+    {
+        $question = new Question(new Json((object) ['id' => '1', 'answers' => (object) [
+            'rows' => [(object) ['id' => '2', 'text' => '']],
+            'choices' => [(object) ['id' => '3', 'text' => '', 'weight' => 4]],
+        ]]));
+        $answered = new AnsweredQuestion($question, [new Answer(new Json((object) ['row_id' => '2', 'choice_id' => '3']), 1)]);
+
+        self::assertSame(['4'], $answered->texts());
+    }
 }

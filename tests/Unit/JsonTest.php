@@ -132,7 +132,7 @@ final class JsonTest extends TestCase
     public function testNoId(): void
     {
         $this->expectException(InvalidResponseException::class);
-        $this->expectExceptionMessageIsOrContains('SurveyMonkey sent an item without a valid [id]');
+        $this->expectExceptionMessageIsOrContains('SurveyMonkey sent an answer without a valid [id]');
 
         new Json((object) ['id' => 'abc'])->id();
     }

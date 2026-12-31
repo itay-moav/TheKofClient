@@ -30,8 +30,8 @@ final class OtherExceptionsTest extends TestCase
         $request = new ApiRequest('https://api.surveymonkey.com/v3', '/surveys', query: ['title' => 'jane']);
 
         self::assertSame(
-            'No answer from SurveyMonkey (GET /surveys): cannot reach /surveys [RuntimeException]',
-            ConnectionException::during($request, \RuntimeException::class, "cannot reach {$request->url}")->getMessage(),
+            'No answer from SurveyMonkey (GET /surveys): cannot reach https://api.surveymonkey.com:443/v3/surveys [RuntimeException]',
+            ConnectionException::during($request, \RuntimeException::class, 'cannot reach https://api.surveymonkey.com:443/v3/surveys?title=jane')->getMessage(),
         );
     }
 
@@ -45,6 +45,6 @@ final class OtherExceptionsTest extends TestCase
 
     public function testMissing(): void
     {
-        self::assertSame('SurveyMonkey sent an item without a valid [id]', InvalidResponseException::missing('id')->getMessage());
+        self::assertSame('SurveyMonkey sent an answer without a valid [id]', InvalidResponseException::missing('id')->getMessage());
     }
 }

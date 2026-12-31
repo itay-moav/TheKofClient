@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace TheKof;
 
 /**
- * Where the SurveyMonkey account lives. The OAuth token response has it as "access_url".
+ * Where the SurveyMonkey account lives. Config also takes the "access_url" of the OAuth token response.
  */
 enum DataCenter: string
 {

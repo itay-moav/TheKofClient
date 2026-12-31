@@ -16,7 +16,7 @@ final readonly class Config
 
     /**
      * @param string            $accessToken   from the settings page of your SurveyMonkey app
-     * @param DataCenter|string $server        a data center, or the full URL of a proxy or a fake server, "/v3" included
+     * @param DataCenter|string $server        a data center, the "access_url" of the OAuth response, or the full URL of a proxy or a fake server, "/v3" included
      * @param int               $maxRetries    how many times to repeat a request that failed for a passing reason
      * @param int               $maxRetryDelay in seconds. If SurveyMonkey asks to wait longer, the request fails at once
      *
@@ -78,6 +78,8 @@ final readonly class Config
             throw new InvalidArgumentException("[{$url}] cannot have a query, a fragment or a user");
         }
 
-        return rtrim($url, '/');
+        $url = rtrim($url, '/');
+
+        return DataCenter::tryFrom("{$url}/v3")->value ?? $url;
     }
 }

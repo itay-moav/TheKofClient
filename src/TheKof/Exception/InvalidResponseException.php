@@ -26,6 +26,6 @@ final class InvalidResponseException extends \RuntimeException implements TheKof
      */
     public static function missing(string $field): self
     {
-        return new self("SurveyMonkey sent an item without a valid [{$field}]");
+        return new self("SurveyMonkey sent an answer without a valid [{$field}]");
     }
 }

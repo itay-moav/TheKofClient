@@ -40,6 +40,8 @@ final class ConfigTest extends TestCase
         yield 'Canada' => [DataCenter::Canada, 'https://api.surveymonkey.ca/v3'];
         yield 'a proxy' => ['https://proxy.example.com/sm/v3', 'https://proxy.example.com/sm/v3'];
         yield 'a slash at the end' => ['https://proxy.example.com/v3/', 'https://proxy.example.com/v3'];
+        yield 'access_url of the OAuth response' => ['https://api.eu.surveymonkey.com', 'https://api.eu.surveymonkey.com/v3'];
+        yield 'access_url with a slash' => ['https://api.surveymonkey.ca/', 'https://api.surveymonkey.ca/v3'];
         yield 'http on localhost' => ['http://localhost:8080/v3', 'http://localhost:8080/v3'];
         yield 'http on 127.0.0.1' => ['http://127.0.0.1:8080/v3', 'http://127.0.0.1:8080/v3'];
         yield 'http on ::1' => ['http://[::1]:8080/v3', 'http://[::1]:8080/v3'];

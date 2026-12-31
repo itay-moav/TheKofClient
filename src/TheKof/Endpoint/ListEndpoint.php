@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TheKof\Endpoint;
 
 use TheKof\Exception\InvalidArgumentException;
+use TheKof\Exception\InvalidResponseException;
 use TheKof\Exception\TheKofException;
 use TheKof\Http\ApiRequest;
 use TheKof\Http\Transport;
@@ -88,6 +89,9 @@ abstract readonly class ListEndpoint
     {
         $request = $this->request($page, $perPage);
         $json = new Json($this->transport->send($request));
+        if (!is_array($json->data->data ?? null)) {
+            throw InvalidResponseException::missing('data');
+        }
         $links = $json->object('links');
         $items = array_map($this->hydrate(...), $json->objects('data'));
 

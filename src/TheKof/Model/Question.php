@@ -8,7 +8,7 @@ use TheKof\Json;
 
 final readonly class Question extends Model
 {
-    /** Can have HTML. Null if the heading is only an image. */
+    /** Can have HTML. Null if it is only an image. The first one if the question has random variants, see $raw->headings. */
     public ?string $heading;
 
     /** For example single_choice, matrix or open_ended. */

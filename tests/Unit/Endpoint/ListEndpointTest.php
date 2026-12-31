@@ -7,6 +7,7 @@ namespace TheKof\Tests\Unit\Endpoint;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use TheKof\Exception\InvalidArgumentException;
+use TheKof\Exception\InvalidResponseException;
 use TheKof\Exception\ServerException;
 use TheKof\Model\Collector;
 use TheKof\Model\Response;
@@ -237,5 +238,14 @@ final class ListEndpointTest extends ApiTestCase
 
         self::assertCount(1, iterator_to_array($this->surveyMonkey->surveys()->each()));
         self::assertCount(2, $this->http->sent);
+    }
+
+    public function testAnAnswerWithoutAListIsAnError(): void
+    {
+        $this->http->json(['status' => 1, 'errmsg' => 'Client revoked access grant']);
+
+        $this->expectException(InvalidResponseException::class);
+
+        $this->surveyMonkey->surveys()->get();
     }
 }

@@ -275,7 +275,7 @@ try {
 | `ServerException` | 5xx: a problem on the side of SurveyMonkey |
 | `ApiException` | Any other error status. It is also the parent of the five above |
 | `ConnectionException` | There was no answer. A POST or a PATCH may still have worked |
-| `InvalidResponseException` | The answer is not a JSON object, or an item has no id |
+| `InvalidResponseException` | The answer is not a JSON object, a list has no `data`, or an item has no id |
 | `InvalidArgumentException` | You passed a value that cannot work. Nothing was sent |
 | `DetailsNotLoadedException` | You asked for the questions of a survey without `details()` |
 
@@ -332,7 +332,7 @@ use TheKof\SurveyMonkey;
 $surveyMonkey = SurveyMonkey::create(new Config($accessToken, DataCenter::Europe));
 ```
 
-There is `UnitedStates` (the default), `Europe` and `Canada`. The OAuth token response of SurveyMonkey has the right one as `access_url`. Instead of a data center you can pass the full URL of a proxy or a fake server. It must use https, except on localhost.
+There is `UnitedStates` (the default), `Europe` and `Canada`. With OAuth, pass the `access_url` of the token response instead. You can also pass the full URL of a proxy or a fake server, with its `/v3`. It must use https, except on localhost.
 
 ## Your own HTTP client
 
