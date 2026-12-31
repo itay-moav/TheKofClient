@@ -12,10 +12,15 @@ use TheKof\Http\ApiRequest;
 final class ConnectionException extends \RuntimeException implements TheKofException
 {
     /**
+     * The exception of the HTTP client is not kept as the previous one: it holds the request, and the access token is in
+     * its headers. The URL is cut from the message because its query can have the name or the email of a respondent.
+     *
      * @internal
      */
-    public static function during(ApiRequest $request, \Throwable $cause): self
+    public static function during(ApiRequest $request, string $class, string $message): self
     {
-        return new self("No answer from SurveyMonkey ({$request->method->value} {$request->path}): {$cause->getMessage()}", 0, $cause);
+        $message = str_replace($request->url, $request->path, $message);
+
+        return new self("No answer from SurveyMonkey ({$request->method->value} {$request->path}): {$message} [{$class}]");
     }
 }

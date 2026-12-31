@@ -1,68 +1,39 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types=1);
 
-/**
- * Reads a PHPUnit clover coverage report and fails if line coverage is
- * below the given minimum percentage.
+/*
+ * Fails if the line coverage in a PHPUnit clover report is too low, and lists the lines that are not covered.
  *
- * Usage: php bin/check-coverage.php <clover.xml> <minPercent>
+ *     php bin/check-coverage.php var/coverage/clover.xml 100
  */
 
-/**
- * @param list<string> $argv
- */
-function run(array $argv): int
-{
-    if (count($argv) < 3) {
-        fwrite(STDERR, "Usage: check-coverage.php <clover> <minPercent>\n");
-
-        return 1;
-    }
-
-    $cloverPath = $argv[1];
-    $minPercent = (float) $argv[2];
-
-    $contents = file_get_contents($cloverPath);
-
-    if ($contents === false) {
-        fwrite(STDERR, "Could not read clover file: {$cloverPath}\n");
-
-        return 1;
-    }
-
-    $xml = simplexml_load_string($contents);
-
-    if ($xml === false) {
-        fwrite(STDERR, "Could not parse clover file: {$cloverPath}\n");
-
-        return 1;
-    }
-
-    $metrics = $xml->project?->metrics;
-
-    if ($metrics === null || count($metrics) === 0) {
-        fwrite(STDERR, "No project metrics found in clover file: {$cloverPath}\n");
-
-        return 1;
-    }
-
-    $statements = (int) $metrics['statements'];
-    $coveredStatements = (int) $metrics['coveredstatements'];
-
-    $percent = $statements > 0 ? ($coveredStatements / $statements) * 100 : 100.0;
-
-    printf("Line coverage: %s%%\n", round($percent, 2));
-
-    if ($percent < $minPercent) {
-        return 1;
-    }
-
-    return 0;
+$file = $argv[1] ?? '';
+$minimum = filter_var($argv[2] ?? '', FILTER_VALIDATE_FLOAT);
+if ($file === '' || $minimum === false) {
+    fwrite(STDERR, "Usage: php bin/check-coverage.php <clover.xml> <minimum percent>\n");
+    exit(2);
 }
 
-/** @var list<string> $cliArgv */
-$cliArgv = $_SERVER['argv'] ?? [];
+$xml = is_file($file) ? simplexml_load_file($file) : false;
+if ($xml === false) {
+    fwrite(STDERR, "[{$file}] is not a clover report\n");
+    exit(2);
+}
 
-exit(run($cliArgv));
+$lines = $xml->xpath('//file/line[@type="stmt"]') ?: [];
+if ($lines === []) {
+    fwrite(STDERR, "[{$file}] has no lines, was the coverage driver on?\n");
+    exit(2);
+}
+
+$missed = $xml->xpath('//file/line[@type="stmt" and @count="0"]') ?: [];
+foreach ($missed as $line) {
+    $parent = $line->xpath('..')[0] ?? null;
+    echo "Not covered: {$parent?->attributes()?->name}:{$line['num']}\n";
+}
+
+$percent = 100 * (count($lines) - count($missed)) / count($lines);
+// Rounded down, so 99.999 does not look like 100.
+printf("Line coverage: %.2f%% (%d of %d lines)\n", floor($percent * 100) / 100, count($lines) - count($missed), count($lines));
+exit($percent < $minimum ? 1 : 0);

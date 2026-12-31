@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/itay-moav/TheKofClient/security/policy
+    about: Report it privately, not in an issue.
+  - name: SurveyMonkey API documentation
+    url: https://api.surveymonkey.com/v3/docs
+    about: Fields, scopes, limits and error codes of the API itself.

@@ -1,0 +1,158 @@
+{
+    "title": "Customer feedback",
+    "nickname": "Q1",
+    "language": "en",
+    "folder_id": "0",
+    "category": "",
+    "question_count": 6,
+    "page_count": 2,
+    "response_count": 12,
+    "date_created": "2026-01-05T14:18:00",
+    "date_modified": "2026-02-06T09:30:00",
+    "id": "1001",
+    "buttons_text": {"next_button": "Next", "prev_button": "Prev", "done_button": "Done", "exit_button": "Exit"},
+    "is_owner": true,
+    "footer": true,
+    "custom_variables": {},
+    "href": "https://api.surveymonkey.com/v3/surveys/1001",
+    "analyze_url": "https://www.surveymonkey.com/analyze/EXAMPLE",
+    "edit_url": "https://www.surveymonkey.com/create/?sm=EXAMPLE",
+    "collect_url": "https://www.surveymonkey.com/collect/list?sm=EXAMPLE",
+    "summary_url": "https://www.surveymonkey.com/summary/EXAMPLE",
+    "preview": "https://www.surveymonkey.com/r/Preview/?sm=EXAMPLE",
+    "pages": [
+        {
+            "title": "Pets",
+            "description": "About animals",
+            "position": 1,
+            "question_count": 3,
+            "id": "11",
+            "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/11",
+            "questions": [
+                {
+                    "id": "101",
+                    "position": 1,
+                    "visible": true,
+                    "family": "single_choice",
+                    "subtype": "vertical",
+                    "headings": [{"heading": "Which monkey would you rather have as a pet?"}],
+                    "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/11/questions/101",
+                    "answers": {
+                        "choices": [
+                            {"id": "1011", "position": 1, "visible": true, "text": "Capuchin", "quiz_options": {"score": 0}},
+                            {"id": "1012", "position": 2, "visible": true, "text": "Mandrill", "quiz_options": {"score": 0}}
+                        ],
+                        "other": {"id": "1019", "position": 0, "visible": true, "text": "Other (please specify)", "num_chars": 100, "num_lines": 3, "is_answer_choice": true}
+                    }
+                },
+                {
+                    "id": "102",
+                    "position": 2,
+                    "visible": true,
+                    "family": "multiple_choice",
+                    "subtype": "vertical",
+                    "headings": [{"heading": "Which monkeys would you like as pets?"}],
+                    "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/11/questions/102",
+                    "answers": {
+                        "choices": [
+                            {"id": "1021", "position": 1, "visible": true, "text": "Capuchin"},
+                            {"id": "1022", "position": 2, "visible": true, "text": "Mandrill"},
+                            {"id": "1023", "position": 3, "visible": true, "text": "Baboon"}
+                        ]
+                    }
+                },
+                {
+                    "id": "103",
+                    "position": 3,
+                    "visible": true,
+                    "family": "open_ended",
+                    "subtype": "essay",
+                    "headings": [{"heading": "What's your favorite thing about monkeys?"}],
+                    "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/11/questions/103"
+                }
+            ]
+        },
+        {
+            "title": "Ice cream",
+            "description": "",
+            "position": 2,
+            "question_count": 3,
+            "id": "12",
+            "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/12",
+            "questions": [
+                {
+                    "id": "201",
+                    "position": 1,
+                    "visible": true,
+                    "family": "matrix",
+                    "subtype": "single",
+                    "forced_ranking": false,
+                    "headings": [{"heading": "What is each of your family members' favorite ice cream?"}],
+                    "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/12/questions/201",
+                    "answers": {
+                        "rows": [
+                            {"id": "2011", "position": 1, "visible": true, "text": "Mother"},
+                            {"id": "2012", "position": 2, "visible": true, "text": "Father"}
+                        ],
+                        "choices": [
+                            {"id": "2015", "position": 1, "visible": true, "text": "Chocolate"},
+                            {"id": "2016", "position": 2, "visible": true, "text": "Vanilla"}
+                        ]
+                    }
+                },
+                {
+                    "id": "202",
+                    "position": 2,
+                    "visible": true,
+                    "family": "matrix",
+                    "subtype": "menu",
+                    "headings": [{"heading": "Which texture and taste do you prefer on your ice cream?"}],
+                    "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/12/questions/202",
+                    "answers": {
+                        "rows": [
+                            {"id": "2021", "position": 1, "visible": true, "text": "Chocolate"},
+                            {"id": "2022", "position": 2, "visible": true, "text": "Cookies and Cream"}
+                        ],
+                        "cols": [
+                            {
+                                "id": "2023",
+                                "position": 1,
+                                "visible": true,
+                                "text": "Texture",
+                                "choices": [
+                                    {"id": "20231", "position": 1, "visible": true, "text": "Smooth"},
+                                    {"id": "20232", "position": 2, "visible": true, "text": "Chunky"}
+                                ]
+                            },
+                            {
+                                "id": "2024",
+                                "position": 2,
+                                "visible": true,
+                                "text": "Flavor",
+                                "choices": [
+                                    {"id": "20241", "position": 1, "visible": true, "text": "Light"},
+                                    {"id": "20242", "position": 2, "visible": true, "text": "Full"}
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "id": "203",
+                    "position": 3,
+                    "visible": true,
+                    "family": "open_ended",
+                    "subtype": "multi",
+                    "headings": [{"heading": "What are your favorite flavors?"}],
+                    "href": "https://api.surveymonkey.com/v3/surveys/1001/pages/12/questions/203",
+                    "answers": {
+                        "rows": [
+                            {"id": "2031", "position": 1, "visible": true, "text": "Your favorite"},
+                            {"id": "2032", "position": 2, "visible": true, "text": "Second favorite"}
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

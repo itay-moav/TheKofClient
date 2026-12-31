@@ -1,0 +1,43 @@
+{
+    "id": "9001",
+    "recipient_id": "",
+    "collection_mode": "default",
+    "response_status": "completed",
+    "custom_value": "",
+    "first_name": "",
+    "last_name": "",
+    "email_address": "",
+    "ip_address": "192.0.2.10",
+    "logic_path": {},
+    "metadata": {"contact": {}},
+    "page_path": [],
+    "collector_id": "3001",
+    "survey_id": "1001",
+    "custom_variables": {"region": "north"},
+    "edit_url": "https://www.surveymonkey.com/r/?sm=EXAMPLE",
+    "analyze_url": "https://www.surveymonkey.com/analyze/browse/EXAMPLE?respondent_id=9001",
+    "total_time": 144,
+    "date_modified": "2026-03-01T10:02:24+00:00",
+    "date_created": "2026-03-01T10:00:00+00:00",
+    "href": "https://api.surveymonkey.com/v3/surveys/1001/responses/9001",
+    "pages": [
+        {
+            "id": "11",
+            "questions": [
+                {"id": "101", "answers": [{"choice_id": "1012"}, {"other_id": "1019", "text": "A gorilla"}]},
+                {"id": 102, "answers": [{"choice_id": 1021}, {"choice_id": 1023}]},
+                {"id": "103", "answers": [{"text": "They are funny"}]}
+            ]
+        },
+        {
+            "id": "12",
+            "questions": [
+                {"id": "201", "answers": [{"choice_id": "2015", "row_id": "2011"}, {"choice_id": "2016", "row_id": "2012"}]},
+                {"id": "202", "answers": [{"choice_id": "20232", "row_id": "2021", "col_id": "2023"}, {"choice_id": "20241", "row_id": "2022", "col_id": "2024"}]},
+                {"id": "203", "answers": [{"row_id": "2031", "text": "Vanilla"}, {"row_id": "2032", "text": "Mint"}]},
+                {"id": "999", "answers": [{"choice_id": "9991"}, {"text": "From a deleted question"}]}
+            ]
+        },
+        {"id": "13", "questions": []}
+    ]
+}

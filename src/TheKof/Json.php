@@ -56,7 +56,7 @@ final readonly class Json
     {
         $value = $this->string($name) ?? '';
         try {
-            return $value === '' ? null : new \DateTimeImmutable($value, new \DateTimeZone('UTC'));
+            return preg_match('/^\d{4}-\d\d-\d\d/', $value) !== 1 ? null : new \DateTimeImmutable($value, new \DateTimeZone('UTC'));
         } catch (\DateMalformedStringException) {
             return null;
         }
@@ -90,7 +90,8 @@ final readonly class Json
      */
     public function strings(string $name): ?array
     {
-        $object = $this->object($name);
+        // Some servers send an empty object as an empty list.
+        $object = ($this->data->{$name} ?? null) === [] ? new self(new \stdClass()) : $this->object($name);
 
         return $object === null ? null : array_map(
             static fn(mixed $value): string => is_scalar($value) ? (string) $value : '',

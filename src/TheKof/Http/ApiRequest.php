@@ -54,7 +54,8 @@ final class ApiRequest
     {
         $uri = Uri::parse($link) ?? throw new InvalidArgumentException("[{$link}] is not a valid URL");
         $expected = Uri::parse($this->baseUri . $this->path)?->getPath() ?? '';
-        if (rtrim($uri->getPath(), '/') !== $expected) {
+        // Behind a proxy the base path can be another one, but the links of SurveyMonkey still have its own.
+        if (!in_array(rtrim($uri->getPath(), '/'), [$expected, "/v3{$this->path}"], true)) {
             throw new InvalidArgumentException("[{$link}] is not a link to {$this->path}");
         }
 

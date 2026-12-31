@@ -94,7 +94,7 @@ abstract readonly class ListEndpoint
         return new Page(
             $items,
             $json->int('total') ?? count($items),
-            $json->int('page') ?? $page ?? 1,
+            $json->int('page') ?? (int) ($request->query['page'] ?? 1),
             $json->int('per_page') ?? $perPage ?? count($items),
             $links?->string('next'),
             $links?->string('prev'),
@@ -123,8 +123,10 @@ abstract readonly class ListEndpoint
     {
         $index = 0;
         $page = $this->get(perPage: $perPage);
-        // An empty page ends it too, so a next link that never stops cannot use up the quota.
-        while ($page !== null && $page->items !== []) {
+        $last = 0;
+        // An empty or repeated page ends it too, so a next link that never stops cannot use up the quota.
+        while ($page !== null && $page->items !== [] && $page->number > $last) {
+            $last = $page->number;
             foreach ($page->items as $item) {
                 yield $index++ => $item;
             }

@@ -24,7 +24,7 @@ final readonly class Config
      */
     public function __construct(
         #[\SensitiveParameter]
-        public string $accessToken,
+        private string $accessToken,
         DataCenter|string $server = DataCenter::UnitedStates,
         public int $maxRetries = 2,
         public int $maxRetryDelay = 10,
@@ -37,6 +37,16 @@ final readonly class Config
         }
 
         $this->baseUri = self::checkedBaseUri($server instanceof DataCenter ? $server->value : $server);
+    }
+
+    /**
+     * The value of the Authorization header.
+     *
+     * @internal
+     */
+    public function authorization(): string
+    {
+        return "Bearer {$this->accessToken}";
     }
 
     /**
@@ -61,7 +71,7 @@ final readonly class Config
         if ($uri === null || $host === '') {
             throw new InvalidArgumentException("[{$url}] is not a full URL");
         }
-        if ($uri->getScheme() !== 'https' && !in_array($host, self::LOCAL_HOSTS, true)) {
+        if ($uri->getScheme() !== 'https' && !($uri->getScheme() === 'http' && in_array($host, self::LOCAL_HOSTS, true))) {
             throw new InvalidArgumentException("[{$url}] must use https, the access token is sent to it");
         }
         if ($uri->getQuery() !== null || $uri->getFragment() !== null || $uri->getUserInfo() !== null) {

@@ -43,7 +43,7 @@ final readonly class Question extends Model
         $this->choices = AnswerOption::byId($answers?->objects('choices') ?? []);
         $this->rows = AnswerOption::byId($answers?->objects('rows') ?? []);
         $this->columns = AnswerOption::byId($answers?->objects('cols') ?? []);
-        $other = $answers?->object('other');
+        $other = $answers?->object('other') ?? array_first($answers?->objects('other') ?? []);
         $this->other = $other === null ? null : new AnswerOption($other);
     }
 

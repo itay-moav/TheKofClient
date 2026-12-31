@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t">
+  <title id="t">TheKofClient: a typed PHP 8.5 client for the SurveyMonkey API</title>
+  <defs><clipPath id="card"><rect width="1280" height="320" rx="20"/></clipPath></defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="320" fill="#1f2440"/>
+    <text x="72" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="84" font-weight="800" fill="#fbf5e9" letter-spacing="-2">TheKofClient</text>
+    <text x="75" y="202" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="400" fill="#d3d6e6">A typed PHP 8.5 client for the SurveyMonkey API</text>
+    <text x="75" y="254" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="20" font-weight="500" fill="#ffc845">composer require director-moav/the-kof-client</text>
+    <circle cx="1010" cy="150" r="205" fill="#2a3056"/>
+    <g transform="translate(1010 113)"><circle cx="-82" cy="-2" r="31" fill="#6f452b"/><circle cx="-84" cy="-2" r="17" fill="#f4d0a4"/><circle cx="82" cy="-2" r="31" fill="#6f452b"/><circle cx="84" cy="-2" r="17" fill="#f4d0a4"/>
+    <path d="M-20 -74 Q-16 -100 6 -104 Q0 -92 8 -88 Q18 -98 30 -94 Q20 -86 22 -72 Z" fill="#8b5a3a"/>
+    <circle r="82" fill="#8b5a3a"/>
+    <path d="M0 -40 C14 -58 66 -54 64 -8 C63 8 58 14 60 28 C60 58 32 72 0 72 C-32 72 -60 58 -60 28 C-58 14 -63 8 -64 -8 C-66 -54 -14 -58 0 -40 Z" fill="#f4d0a4"/>
+    <circle cx="-28" cy="-10" r="10" fill="#1f2440"/><circle cx="-25" cy="-14" r="3.2" fill="#fff"/><circle cx="28" cy="-10" r="10" fill="#1f2440"/><circle cx="31" cy="-14" r="3.2" fill="#fff"/>
+    <ellipse cx="-7" cy="17" rx="3.4" ry="4.4" fill="#6f452b"/><ellipse cx="7" cy="17" rx="3.4" ry="4.4" fill="#6f452b"/>
+    <path d="M-26 34 Q0 58 26 34" fill="none" stroke="#1f2440" stroke-width="5.5" stroke-linecap="round"/><rect x="-150.0" y="80" width="300" height="150" rx="16" fill="#fbf5e9"/><circle cx="-110.0" cy="121" r="8.5" fill="none" stroke="#1f2440" stroke-width="2.5"/><text x="-88.0" y="127.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="600" fill="#1f2440">Survey</text><rect x="-134.0" y="138.5" width="268" height="31" rx="10" fill="#ffc845"/><circle cx="-110.0" cy="154" r="8.5" fill="#fbf5e9" stroke="#1f2440" stroke-width="2.5"/><circle cx="-110.0" cy="154" r="4" fill="#1f2440"/><text x="-88.0" y="160.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="600" fill="#1f2440">Collector</text><circle cx="-110.0" cy="187" r="8.5" fill="none" stroke="#1f2440" stroke-width="2.5"/><text x="-88.0" y="193.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="600" fill="#1f2440">Response</text><g transform="translate(-102.0 80)" fill="#6f452b"><rect x="-22" y="-14" width="14" height="36" rx="7"/><rect x="-7" y="-17" width="14" height="41" rx="7"/><rect x="8" y="-14" width="14" height="36" rx="7"/></g><g transform="translate(102.0 80)" fill="#6f452b"><rect x="-22" y="-14" width="14" height="36" rx="7"/><rect x="-7" y="-17" width="14" height="41" rx="7"/><rect x="8" y="-14" width="14" height="36" rx="7"/></g></g>
+  </g>
+</svg>

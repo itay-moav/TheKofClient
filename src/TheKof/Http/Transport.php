@@ -6,7 +6,6 @@ namespace TheKof\Http;
 
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
-use Psr\Http\Client\RequestExceptionInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -85,7 +84,7 @@ final class Transport
         }
     }
 
-    private function attempt(ApiRequest $request, RequestInterface $psrRequest): \stdClass|TheKofException
+    private function attempt(ApiRequest $request, #[\SensitiveParameter] RequestInterface $psrRequest): \stdClass|TheKofException
     {
         $this->requestCount++;
         // Without the query: it can have the name or the email of a respondent.
@@ -96,7 +95,7 @@ final class Transport
             $body = (string) $response->getBody();
         } catch (ClientExceptionInterface|\RuntimeException $e) {
             // A stream may also throw when the connection breaks in the middle of the body.
-            return ConnectionException::during($request, $e);
+            return ConnectionException::during($request, $e::class, $e->getMessage());
         }
 
         $this->rateLimit = RateLimit::fromResponse($response) ?? $this->rateLimit;
@@ -124,7 +123,7 @@ final class Transport
         // repeating a POST could create the same thing twice.
         $canRetry = $error instanceof ApiException
             ? $error->status === 429 || ($request->method === Method::Get && in_array($error->status, [500, 502, 503, 504], true))
-            : $error instanceof ConnectionException && $request->method === Method::Get && !$error->getPrevious() instanceof RequestExceptionInterface;
+            : $error instanceof ConnectionException && $request->method === Method::Get;
         if (!$canRetry || $attempt >= $this->config->maxRetries) {
             return null;
         }
@@ -139,7 +138,7 @@ final class Transport
     private function psrRequest(ApiRequest $request): RequestInterface
     {
         $psrRequest = $this->requests->createRequest($request->method->value, $request->url)
-            ->withHeader('Authorization', "Bearer {$this->config->accessToken}")
+            ->withHeader('Authorization', $this->config->authorization())
             ->withHeader('Accept', 'application/json');
 
         return $request->body === null ? $psrRequest : $psrRequest
