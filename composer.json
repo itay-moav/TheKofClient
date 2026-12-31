@@ -1,25 +1,88 @@
 {
-	"name" : "director-moav/the-kof-client",
-	"description" : "TheKofClient is a PHP client for SurveyMonkey API. Written to be intuitvly used.",
-	"type" : "git",
-	"keywords" : [
-	     "TheKofClient","SurveyMonkey","api","php"
-	],
-	"require": {
-	    "php": ">=7.2.0"
-	},
-    	"autoload": {
-		"psr-0": {
-		    "TheKof": "src/"
-		}
-	},
-	"authors" : [{
-			"name" : "Itay Moav",
-			"homepage" : "https://cookinginbinary.blog",
-			"role" : "Superman"
-		}
-	],
-	"support" : {
-		"issues" : "https://github.com/itay-moav/TheKofClient/issues"
-	}
+    "name": "director-moav/the-kof-client",
+    "description": "Typed PHP 8.5 client for the SurveyMonkey API v3: surveys, collectors and responses, with paging, retries and rate limits. Works with any PSR-18 HTTP client.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "surveymonkey",
+        "surveymonkey-api",
+        "surveymonkey-client",
+        "survey",
+        "surveys",
+        "api-client",
+        "sdk",
+        "rest",
+        "psr-18",
+        "php85"
+    ],
+    "homepage": "https://github.com/itay-moav/TheKofClient",
+    "authors": [
+        {
+            "name": "Itay Moav",
+            "homepage": "https://github.com/itay-moav",
+            "role": "Superman"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/itay-moav/TheKofClient/issues",
+        "source": "https://github.com/itay-moav/TheKofClient",
+        "docs": "https://github.com/itay-moav/TheKofClient#readme"
+    },
+    "require": {
+        "php": ">=8.5.14",
+        "psr/http-client": "^1.0.3",
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^2.0",
+        "psr/log": "^3.0.2"
+    },
+    "require-dev": {
+        "director-moav/zimlogger": "^3.0",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "guzzlehttp/guzzle": "^8.9",
+        "phpstan/phpstan": "^2.4.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0.7",
+        "phpstan/phpstan-phpunit": "^2.1.11",
+        "phpstan/phpstan-strict-rules": "^2.1.3",
+        "phpunit/phpunit": "^13.5.7"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "Needed by SurveyMonkey::create(). Any other PSR-18 client works through the constructor"
+    },
+    "conflict": {
+        "guzzlehttp/guzzle": "<7.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "TheKof\\": "src/TheKof/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TheKof\\Demo\\": "demo/src/",
+            "TheKof\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer check --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "coverage": [
+            "@php -d pcov.enabled=1 -d pcov.directory=. vendor/bin/phpunit --coverage-clover var/coverage/clover.xml --coverage-text",
+            "@php bin/check-coverage.php var/coverage/clover.xml 100"
+        ],
+        "demo": "@php demo/run.php",
+        "demo-web": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S 127.0.0.1:8080 -t demo/public"
+        ],
+        "check": [
+            "@cs",
+            "@stan",
+            "@coverage"
+        ]
+    }
 }

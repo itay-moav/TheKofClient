@@ -1,126 +1,127 @@
-<?php namespace TheKof;
+<?php
+
+declare(strict_types=1);
+
+namespace TheKof\Model;
+
+use TheKof\Endpoint\CollectorsEndpoint;
+use TheKof\Endpoint\ResponsesEndpoint;
+use TheKof\Endpoint\SurveyEndpoint;
+use TheKof\Exception\DetailsNotLoadedException;
+use TheKof\Exception\TheKofException;
+use TheKof\Http\Transport;
+use TheKof\Json;
+
 /**
- * This model object represents ONE SURVEY
- * It might not be fully loaded, notice the [details] method
- * 
- * @author itay
- *
+ * A list has only the id, title and nickname. load() gets the rest, details() also the pages and questions.
+ * What was not loaded is null.
  */
-class Model_Survey extends Model_a{
+final readonly class Survey extends Model
+{
+    public string $title;
+    public string $nickname;
+    public ?string $language;
+    public ?int $questionCount;
+    public ?int $pageCount;
+    public ?int $responseCount;
+    public ?\DateTimeImmutable $createdAt;
+    public ?\DateTimeImmutable $modifiedAt;
+    public ?string $previewUrl;
+    public ?string $editUrl;
+    public ?string $collectUrl;
+    public ?string $analyzeUrl;
+
+    /** @var array<array-key, string>|null */
+    public ?array $customVariables;
+
+    /** @var list<SurveyPage>|null */
+    public ?array $pages;
+
+    private SurveyEndpoint $endpoint;
 
     /**
-     * Returns a client where the current 
-	 * item is the top of the drill down.
-	 * 
-     * @return Client_Surveys
+     * @internal
      */
-	protected function get_client():Client_Surveys{
-		return SurveyMonkey::surveys($this->item_data->id);
-	}
-	
-	protected function set_if_fully_loaded(){
-		$this->is_fully_loaded = isset($this->item_data->id) && isset($this->item_data->response_count);
-	}
-	
-	/**
-	 * Get the collectors client for the current survey
-	 * collectors
-	 * 
-	 * @param int $collector_id
-	 * @return Client_Collectors
-	 */
-	public function collectors(int $collector_id=0):Client_Collectors{
-	    return $this->get_client()->collectors($collector_id);
-	}
-	
-	/**
-	 * get the drill down responses client
-	 * 
-	 * @param int $response_id
-	 * @return Client_Responses
-	 */
-	public function responses(int $response_id=0):Client_Responses{
-	    return $this->get_client()->responses($response_id);
-	}
-	
-	/**
-	 * Load the current survey details, BEAWARE - this is another request!
-	 * 
-	 * @return Model_Survey
-	 */
-	public function details():Model_Survey{
-	    if(!isset($this->item_data->pages)){
-	        $this->item_data = $this->get_client()->details()->get_one()->item_data;
-	        $this->set_if_fully_loaded();
-	    }
-	    return $this;
-	}
-	
-	/**
-	 * @return string
-	 */
-	public function title():string{
-	    return $this->get_raw_data()->title;
-	}
-	
-	/**
-	 * The preview link for this survey
-	 * 
-	 * @return string
-	 */
-	public function preview():string{
-	    return $this->details()->get_raw_data()->preview;
-	}
-	
-	/**
-	 * 
-	 * @return \stdClass
-	 */
-	public function custom_variables(?\stdClass $custome_variables=null):\stdClass{
-	    if($custome_variables){
-	        $this->item_data->custom_variables = $custome_variables;
-	    }
-	    return $this->item_data->custom_variables;
-	}
+    public function __construct(Json $json, Transport $transport)
+    {
+        parent::__construct($json);
+        $this->endpoint = new SurveyEndpoint($transport, $this->id);
+        $this->title = $json->string('title') ?? '';
+        $this->nickname = $json->string('nickname') ?? '';
+        $this->language = $json->string('language');
+        $this->questionCount = $json->int('question_count');
+        $this->pageCount = $json->int('page_count');
+        $this->responseCount = $json->int('response_count');
+        $this->createdAt = $json->date('date_created');
+        $this->modifiedAt = $json->date('date_modified');
+        $this->previewUrl = $json->string('preview');
+        $this->editUrl = $json->string('edit_url');
+        $this->collectUrl = $json->string('collect_url');
+        $this->analyzeUrl = $json->string('analyze_url');
+        $this->customVariables = $json->strings('custom_variables');
+        $this->pages = isset($json->data->pages)
+            ? array_map(static fn(Json $page): SurveyPage => new SurveyPage($page), $json->objects('pages'))
+            : null;
+    }
 
-	/**
-	 * return array of the pages
-	 * carefull, this is by ref
-	 * 
-	 * @return array
-	 */
-	public function pages():array{
-	    return $this->details()->get_raw_data()->pages;
-	}
-	
-	/**
-	 * Returns all questions. this is a Generator
-	 */
-	public function all_questions(){
-	    $pages = $this->details()->get_raw_data()->pages;
-	    foreach($pages as $page){
-	        foreach($page->questions as $question){
-	            yield $question;
-	        }
-	    }
-	}
-	
-	/**
-	 * Loads the questions and cache them in the object
-	 * indexed by their id, and return the array.
-	 * The caching will happen only once.
-	 * 
-	 * @return array
-	 */
-	public function cached_questions():array{
-	    static $cached_questions = [];
-	    if(!$cached_questions){
-	        foreach($this->all_questions() as $question){
-	            //SurveyMonkey::$L->debug('RAW QUESTION',$question);
-	            $cached_questions[$question->id] = $question;
-	        }
-	    }
-	    
-	    return $cached_questions;
-	}
+    /**
+     * The survey with all its fields. Sends a request only if this one came from a list.
+     *
+     * @throws TheKofException
+     */
+    public function load(): self
+    {
+        // A list can include some of the fields, but never this one.
+        return $this->customVariables === null ? $this->endpoint->get() : $this;
+    }
+
+    /**
+     * The survey with its pages and questions. Sends a request only if they are missing.
+     *
+     * @throws TheKofException
+     */
+    public function details(): self
+    {
+        return $this->pages === null ? $this->endpoint->details() : $this;
+    }
+
+    /**
+     * @param array<string, mixed> $changes see SurveyEndpoint::update()
+     *
+     * @throws TheKofException
+     */
+    public function update(array $changes): self
+    {
+        return $this->endpoint->update($changes);
+    }
+
+    public function collectors(): CollectorsEndpoint
+    {
+        return $this->endpoint->collectors();
+    }
+
+    public function responses(): ResponsesEndpoint
+    {
+        return $this->endpoint->responses();
+    }
+
+    /**
+     * All questions of all pages, by id.
+     *
+     * @return array<int, Question>
+     *
+     * @throws DetailsNotLoadedException
+     */
+    public function questions(): array
+    {
+        $pages = $this->pages ?? throw new DetailsNotLoadedException("Call details() before you ask survey {$this->id} for its questions");
+        $questions = [];
+        foreach ($pages as $page) {
+            foreach ($page->questions as $question) {
+                $questions[$question->id] = $question;
+            }
+        }
+
+        return $questions;
+    }
 }

@@ -1,5 +1,0 @@
-<phpunit bootstrap="./the_boot.php">
-    <testsuite name="All">
-            <directory suffix="test.php">*</directory>
-    </testsuite>
-</phpunit>

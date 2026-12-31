@@ -1,118 +1,111 @@
-<?php namespace TheKof;
-/**
- * Class is the "boss" of this entire system.
- * It provides the API to build and execute the queries to Survey monkey
- * 
- * @author Itay Moav
- * @Date 13-11-2017
- *
- */
-class SurveyMonkey{
+<?php
 
-    const SURVEY_MONKEY_SERVICE_URL = 'https://api.surveymonkey.net/v3';
-    
+declare(strict_types=1);
+
+namespace TheKof;
+
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use TheKof\Endpoint\CollectorEndpoint;
+use TheKof\Endpoint\SurveyEndpoint;
+use TheKof\Endpoint\SurveysEndpoint;
+use TheKof\Exception\InvalidArgumentException;
+use TheKof\Http\RateLimit;
+use TheKof\Http\Transport;
+
+/**
+ * Start here:
+ *
+ *     $surveyMonkey = SurveyMonkey::create($accessToken);
+ *     foreach ($surveyMonkey->surveys()->each() as $survey) { ... }
+ *
+ * It holds no global state, so you can use several accounts side by side.
+ */
+final class SurveyMonkey
+{
+    /** Requests sent by this object, with the retries. Compare it to your daily quota. */
+    public int $requestCount {
+        get => $this->transport->requestCount;
+    }
+
+    /** What is left of your quota, null before the first response. */
+    public ?RateLimit $rateLimit {
+        get => $this->transport->rateLimit;
+    }
+
+    private readonly Transport $transport;
+
     /**
-     * Configure values for this group of classes
-     *      access_token string : get it from SurveyMonkey app settings page
+     * For your own PSR-18 client. Set its timeout: this library cannot.
      *
-     * @var array
+     * @param (\Closure(int): void)|null $sleep how to wait between retries, in seconds. The default is sleep()
      */
-    static protected $config = [];
-    
+    public function __construct(
+        Config $config,
+        ClientInterface $http,
+        RequestFactoryInterface $requests,
+        StreamFactoryInterface $streams,
+        LoggerInterface $logger = new NullLogger(),
+        ?\Closure $sleep = null,
+    ) {
+        $this->transport = new Transport($config, $http, $requests, $streams, $logger, $sleep ?? static function (int $seconds): void {
+            sleep(max(0, $seconds));
+        });
+    }
+
     /**
-     * Http client Wrapper to handle actual http request.
-     * Make sure to configure that object ahead of sending it to this class
-     * with the actual http client
+     * The short way, with Guzzle.
      *
-     * @var ThirdPartyWrappers_HTTPClient_a
+     * @param Config|string $config  an access token, or a Config to change more than that
+     * @param float         $timeout of one attempt, in seconds
      */
-    static public $HttpClientWrapper = null;
-    
+    public static function create(
+        #[\SensitiveParameter]
+        Config|string $config,
+        LoggerInterface $logger = new NullLogger(),
+        float $timeout = 30.0,
+    ): self {
+        $factory = new HttpFactory();
+
+        return new self(
+            is_string($config) ? new Config($config) : $config,
+            new Client(['timeout' => $timeout, 'connect_timeout' => min($timeout, 10.0)]),
+            $factory,
+            $factory,
+            $logger,
+        );
+    }
+
     /**
-     * Logger to use in TheKof code, by default it will be the ThirdPartyWrappers_Logger_EchoNative
-     * @var ThirdPartyWrappers_Logger_a
+     * All surveys that the account can see.
      */
-    static public $L = null;
-    
+    public function surveys(): SurveysEndpoint
+    {
+        return new SurveysEndpoint($this->transport);
+    }
+
     /**
-     * Counts the number of SM requests per process.
-     * If u want to carry this value between processes, find a shared storage solution (memory would be best).
-     * 
-     * @var integer
+     * One survey, its collectors and its responses. Sends nothing yet.
+     *
+     * @throws InvalidArgumentException if the id is not positive
      */
-    static public $requests_counter = 0;
-	
-	/**
-	 * Init system and return a ready survey monkey client
-	 * 
-	 * @param array $config
-	 * @param ThirdPartyWrappers_HTTPClient_a $HttpClientWrapper
-	 * @return bool true for success
-	 */
-    static public function init(array $config,ThirdPartyWrappers_HTTPClient_a $HttpClientWrapper,ThirdPartyWrappers_Logger_a $Logger = null):bool{
-        if(!$Logger){
-            $Logger = new ThirdPartyWrappers_Logger_EchoNative;
-        }
-        self::$L = $Logger;
-		self::megatherion_init($config, $HttpClientWrapper);//init the client
-		return true;
-	}
-	
-	/**
-	 * Inits the client system
-	 * The values entered here are gobal and immutable
-	 *
-	 * @param array $config
-	 * @param ThirdPartyWrappers_HTTPClient_a $HttpClientWrapper
-	 * @throws \InvalidArgumentException
-	 */
-	static public function megatherion_init(array $config,ThirdPartyWrappers_HTTPClient_a $HttpClientWrapper){
-	    self::megatherion_validate_config_attributes($config);
-	    self::$config = $config;
-	    self::$HttpClientWrapper = $HttpClientWrapper;
-	}
-	
-	/**
-	 * Validates the $config array that has the necessary values
-	 *
-	 * @param array $config ['access_token']
-	 *
-	 * @throws \InvalidArgumentException
-	 */
-	static private function megatherion_validate_config_attributes(array $config):void{
-	    if(!isset($config['access_token'])){
-	        throw new \InvalidArgumentException('Missing access_token in $config');
-	    }
-	}
-	
-	    
-	/**
-	 * Initiate a surveys dry request
-	 * 
-	 * @param int $survey_id
-	 * @return Client_Surveys
-	 */
-	static public function surveys(int $survey_id = 0):Client_Surveys{
-		$dry_request = new Util_DryRequest(self::$config['access_token']);
-		$dry_request->url(self::SURVEY_MONKEY_SERVICE_URL);// ($survey_id?"/{$survey_id}":''));
-		$SurveyClient = new Client_Surveys($dry_request);
-		$SurveyClient->set_id($survey_id);
-		return $SurveyClient;
-	}
-	
-	/**
-	 * this is not a drill down, this is to get 
-	 * a client for a known collector.
-	 * This is the top method
-	 * 
-	 * @param int $collector_id
-	 * @return Client_Collectors
-	 */
-	static public function collectors(int $collector_id):Client_Collectors{
-		$dry_request = new Util_DryRequest(self::$config['access_token']);
-		$dry_request->url(self::SURVEY_MONKEY_SERVICE_URL);// ($survey_id?"/{$survey_id}":''));
-		$CollectorClient = new Client_Collectors($dry_request);
-		$CollectorClient->set_id($collector_id);
-		return $CollectorClient;
-	}
+    public function survey(int $id): SurveyEndpoint
+    {
+        return new SurveyEndpoint($this->transport, $id);
+    }
+
+    /**
+     * One collector and its responses. Sends nothing yet. The collectors of a survey are in survey($id)->collectors().
+     *
+     * @throws InvalidArgumentException if the id is not positive
+     */
+    public function collector(int $id): CollectorEndpoint
+    {
+        return new CollectorEndpoint($this->transport, $id);
+    }
 }
